@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:staff_attendance/core/cache_helper/cache_helper.dart';
+import 'package:staff_attendance/core/cache_helper/cache_values.dart';
+import 'package:staff_attendance/core/helper/extensions.dart';
+import 'package:staff_attendance/core/helper/split.dart';
+import 'package:staff_attendance/core/routing/routes.dart';
+import 'package:staff_attendance/core/text/app_text.dart';
+import 'package:staff_attendance/core/theming/colors.dart';
+import 'package:staff_attendance/core/widgets/company_logo.dart';
+import 'package:staff_attendance/feature/home/bloc/cubit/check_in_cubit.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return WillPopScope(
+      onWillPop: () async {
+        // 🔹 هنا بنخرج من التطبيق نهائيًا
+        SystemNavigator.pop();
+        return false; // منع أي navigation افتراضي
+      },
+      child: SafeArea(
+        child: Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 70.h,
+            leading: IconButton(
+              onPressed: () {
+                CacheHelper.clearAllData();
+                context.pushNamedAndRemoveUntil(
+                  Routes.loginScreen,
+                  (route) => false,
+                );
+              },
+              icon: Icon(Icons.logout, color: AppColors.bigTextColor),
+            ),
+
+            iconTheme: IconThemeData(color: AppColors.grey),
+            title: Text18(
+              text: "الصفحة الرئيسية",
+              textColor: AppColors.bigTextColor,
+            ),
+            backgroundColor: AppColors.primaryColor,
+            centerTitle: true,
+          ),
+
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10.0,
+                vertical: 10,
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Text14(text: " مرحبا بك يا ", textColor: AppColors.black),
+                      Text16(
+                        text: SplitName.getFirstTwoNames(
+                          CacheHelper.getData(key: CacheKeys.fullName) ?? "",
+                        ),
+                        textColor: AppColors.primaryColor,
+                        weight: FontWeight.bold,
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
+                  Spacer(),
+
+                  AttendanceButton(),
+                  Spacer(),
+                  SmartGateLogo(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // return WillPopScope(
+    //   onWillPop: () async => false,
+    //   child: SafeArea(child: Scaffold(body: Center(child: Text("data"),),)));
+  }
+}
+
+class AttendanceButton extends StatefulWidget {
+  const AttendanceButton({super.key});
+
+  @override
+  State<AttendanceButton> createState() => _AttendanceButtonState();
+}
+
+class _AttendanceButtonState extends State<AttendanceButton> {
+  bool isRegistered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CheckInCubit, CheckInState>(
+      listener: (context, state) {
+        if (state is CheckInSuccess) {
+          setState(() {
+            isRegistered = true;
+          });
+        }
+      },
+      builder: (context, state) {
+        return GestureDetector(
+          onTap: isRegistered
+              ? null
+              : () {
+                              //    context.read<CheckInCubit>().getPlaceName(30.054605,31.324168);
+                   context.read<CheckInCubit>().checkIn(context);
+                },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+            width: 120,
+            height: 100,
+            decoration: BoxDecoration(
+              color: isRegistered ? Colors.green : AppColors.blue,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 6,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 600),
+                child: Text16(
+                  alignment: TextAlign.center,
+                  text: isRegistered ? "تم تسجيل الحضور" : "تسجيل حضور",
+                  key: ValueKey(isRegistered),
+                  textColor: AppColors.scaffoldBackground,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
