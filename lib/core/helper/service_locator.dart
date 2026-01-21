@@ -5,6 +5,8 @@ import 'package:staff_attendance/core/helper/app_preferences.dart';
 import 'package:staff_attendance/core/helper/network_info.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:staff_attendance/feature/attendance%20for%20admin/bloc/cubit/staff_attendance_cubit.dart';
+import 'package:staff_attendance/feature/attendance%20for%20admin/repo/staff_attendance_repo.dart';
 import 'package:staff_attendance/feature/auth/repository/auth_repository.dart';
 import 'package:staff_attendance/feature/home/repo/checkin_repo.dart';
 
@@ -30,6 +32,10 @@ class ServicesLocator {
       () => InternetConnectionChecker(),
     );
     getIt.registerLazySingleton<AuthRepository>(() => AuthRepository());
+    getIt.registerLazySingleton<StaffAttendanceRepo>(
+      () => StaffAttendanceRepo(),
+    );
+
     getIt.registerLazySingleton<CheckInRepo>(() => CheckInRepo());
   }
 }

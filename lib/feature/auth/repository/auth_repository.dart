@@ -23,6 +23,8 @@ class AuthRepository extends BaseRepository {
       if (response.statusCode == 200) {
         return Right({
           "fullName": response.data["name"],
+          "isAdmin": response.data["isAdmin"],
+
           "token": response.data["token"],
           "employeeId": response.data["employeeId"],
         });

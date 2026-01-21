@@ -46,6 +46,10 @@ class AuthCubit extends Cubit<AuthState> {
                 key: CacheKeys.userToken,
                 value: map['token'],
               );
+                CacheHelper.saveData(
+                key: CacheKeys.isAdmin,
+                value: map['isAdmin'],
+              );
               CacheHelper.saveData(
                 key: CacheKeys.fullName,
                 value: map['fullName'],

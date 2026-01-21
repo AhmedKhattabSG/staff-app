@@ -10,4 +10,12 @@ class CheckInSuccess extends CheckInState {}
 
 class CheckInError extends CheckInState {}
 
-class CheckInOutOfRange extends CheckInState {} // 🔥 جديد
+class CheckInOutOfRange extends CheckInState {} 
+
+
+
+class CheckOutInitial extends CheckInState {}
+
+class CheckOutLoading extends CheckInState {}
+
+class CheckOutFinished extends CheckInState {}

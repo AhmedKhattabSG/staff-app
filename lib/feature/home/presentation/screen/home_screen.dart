@@ -11,6 +11,7 @@ import 'package:staff_attendance/core/text/app_text.dart';
 import 'package:staff_attendance/core/theming/colors.dart';
 import 'package:staff_attendance/core/widgets/company_logo.dart';
 import 'package:staff_attendance/feature/home/bloc/cubit/check_in_cubit.dart';
+import 'package:staff_attendance/feature/home/widgets/show_pdf.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -70,9 +71,14 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Spacer(),
 
-                  AttendanceButton(),
+                  CacheHelper.getData(key: CacheKeys.isAdmin) == true
+                      ? ShowPdf()
+                      : Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [CheckOutButton(), AttendanceButton()]),
                   Spacer(),
                   SmartGateLogo(),
+                  Text("version:1.0.2"),
                 ],
               ),
             ),
@@ -83,6 +89,67 @@ class HomeScreen extends StatelessWidget {
     // return WillPopScope(
     //   onWillPop: () async => false,
     //   child: SafeArea(child: Scaffold(body: Center(child: Text("data"),),)));
+  }
+}
+
+class CheckOutButton extends StatefulWidget {
+  const CheckOutButton({super.key});
+
+  @override
+  State<CheckOutButton> createState() => _CheckOutButtonState();
+}
+
+class _CheckOutButtonState extends State<CheckOutButton> {
+  bool isRegistered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CheckInCubit, CheckInState>(
+      listener: (context, state) {
+        if (state is CheckInSuccess) {
+          setState(() {
+            isRegistered = true;
+          });
+        }
+      },
+      builder: (context, state) {
+        return GestureDetector(
+          onTap: isRegistered
+              ? null
+              : () {
+                  context.read<CheckInCubit>().checkOut(context: context);
+                },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeInOut,
+            width: 120,
+            height: 100,
+            decoration: BoxDecoration(
+              color: isRegistered ? Colors.green : AppColors.blue,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 6,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 600),
+                child: Text16(
+                  alignment: TextAlign.center,
+                  text: isRegistered ?   "تم تسجيل الانصراف":"انصراف",
+                  key: ValueKey(isRegistered),
+                  textColor: AppColors.scaffoldBackground,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -111,8 +178,7 @@ class _AttendanceButtonState extends State<AttendanceButton> {
           onTap: isRegistered
               ? null
               : () {
-                              //    context.read<CheckInCubit>().getPlaceName(30.054605,31.324168);
-                   context.read<CheckInCubit>().checkIn(context);
+                  context.read<CheckInCubit>().checkIn(context);
                 },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 500),

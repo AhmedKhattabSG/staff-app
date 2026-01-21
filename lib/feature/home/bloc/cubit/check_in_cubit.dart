@@ -18,7 +18,6 @@ class CheckInCubit extends Cubit<CheckInState> {
     emit(CheckInLoading());
     showLoading();
     try {
-      // 🔹 1️⃣ صلاحيات الموقع
       LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
@@ -46,25 +45,25 @@ class CheckInCubit extends Cubit<CheckInState> {
       }
 
       // 📍 2️⃣ فحص النطاق
-      final isInsideCollege = await checkAttendance(
-        schoolLat: 30.054605,
-        schoolLng: 31.324168,
-        radiusInMeters: 500,
-      );
+      // final isInsideCollege = await checkAttendance(
+      //   schoolLat: 30.054020,
+      //   schoolLng: 31.323305,
+      //   radiusInMeters: 500,
+      // );
 
-      if (!isInsideCollege) {
-        emit(CheckInOutOfRange());
-        ToastManager.showErrorToast(
-          "خارج النطاق",
-          context,
-          "أنت خارج نطاق الكلية",
-        );
-        hideLoading();
+      // if (!isInsideCollege) {
+      //   emit(CheckInOutOfRange());
+      //   ToastManager.showErrorToast(
+      //     "خارج النطاق",
+      //     context,
+      //     " .أنت خارج نطاق الكلية",
+      //   );
+      //   hideLoading();
 
-        return;
-      }
+      //   return;
+      // }
 
-      // 📡 3️⃣ الموقع الحالي
+      //  الموقع الحالي
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
@@ -122,9 +121,47 @@ class CheckInCubit extends Cubit<CheckInState> {
     } catch (e) {
       if (kDebugMode) print('Check-in failed: $e');
       emit(CheckInError());
-      ToastManager.showErrorToast("فشل", context, "فشل تسجيل الحضور");
+      ToastManager.showErrorToast("فشل", context, " . فشل تسجيل الحضور");
       hideLoading();
     }
+  }
+
+  Future<void> checkOut({required BuildContext context}) async {
+    emit(CheckOutLoading());
+    final position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    String placeName = await getPlaceName(
+      position.latitude,
+      position.longitude,
+    );
+    final result = await checkInRepo.checkOut(
+      latitude: position.latitude,
+      longtude: position.longitude,
+      placeName: placeName,
+    );
+
+    if (result == null) {
+      ToastManager.showErrorToast("فشل", context, "حدث خطأ غير متوقع");
+      emit(CheckOutFinished());
+      return;
+    }
+
+    /// ✅ SUCCESS
+    if (result.statusCode == 200) {
+      ToastManager.showSuccessToast(
+        "تم بنجاح",
+        context,
+        result.message ?? "تم تسجيل الانصراف",
+      );
+    } else {
+      final message = result.message ?? "";
+
+      ToastManager.showErrorToast("فشل", context, message);
+    }
+
+    emit(CheckOutFinished());
   }
 
   Future<bool> checkAttendance({
@@ -153,7 +190,7 @@ class CheckInCubit extends Cubit<CheckInState> {
         position.longitude,
       );
 
-      if (distance <radiusInMeters) {
+      if (distance > radiusInMeters) {
         return false;
       }
 
@@ -165,34 +202,32 @@ class CheckInCubit extends Cubit<CheckInState> {
     return true;
   }
 
-Future<String> getPlaceName(double lat, double lng) async {
-  try {
-    print("📍 Start Geocoding for: lat=$lat , lng=$lng");
+  Future<String> getPlaceName(double lat, double lng) async {
+    try {
+      print("📍 Start Geocoding for: lat=$lat , lng=$lng");
 
-    List<Placemark> placemarks =
-        await placemarkFromCoordinates(lat, lng);
+      List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
 
-    if (placemarks.isNotEmpty) {
-      final place = placemarks.first;
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
 
-      final placeName = [
-        place.name,
-        place.street,
-        place.subLocality,
-        place.locality,
-      ].where((e) => e != null && e.isNotEmpty).join(' - ');
+        final placeName = [
+          place.name,
+          place.street,
+          place.subLocality,
+          place.locality,
+        ].where((e) => e != null && e.isNotEmpty).join(' - ');
 
- 
-      return placeName;
+        return placeName;
+      }
+
+      print("⚠️ No placemarks found");
+      return "موقع غير معروف";
+    } catch (e) {
+      // ❌ طباعة الخطأ لو حصل فشل
+      print("❌ Geocoding Error: $e");
+      return "فشل تحديد الموقع";
     }
-
-    print("⚠️ No placemarks found");
-    return "موقع غير معروف";
-  } catch (e) {
-    // ❌ طباعة الخطأ لو حصل فشل
-    print("❌ Geocoding Error: $e");
-    return "فشل تحديد الموقع";
   }
 }
 
-}

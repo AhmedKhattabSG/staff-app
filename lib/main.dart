@@ -4,9 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:staff_attendance/core/Api/end_points.dart';
 import 'package:staff_attendance/core/cache_helper/cache_helper.dart';
-import 'package:staff_attendance/core/helper/app_preferences.dart';
 import 'package:staff_attendance/core/helper/service_locator.dart';
 import 'package:staff_attendance/core/routing/app_router.dart';
 import 'package:staff_attendance/core/utils/bloc_observer.dart';
@@ -62,7 +60,7 @@ class _MyAppState extends State<MyApp> {
             onGenerateRoute: widget.appRouter.generateRoute,
             initialRoute: CacheHelper.initialRoute(),
 
-            // 🔥 أهم جزء: تثبيت textScaleFactor = 1
+            //   أهم جزء: تثبيت textScaleFactor = 1
             builder: (context, widgetChild) {
               final mediaQuery = MediaQuery.of(context);
 

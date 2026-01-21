@@ -4,6 +4,7 @@ import 'package:page_transition/page_transition.dart';
 import 'package:staff_attendance/core/helper/service_locator.dart';
 import 'package:staff_attendance/core/languages/language_cubit/language_cubit.dart';
 import 'package:staff_attendance/core/routing/routes.dart';
+import 'package:staff_attendance/feature/attendance%20for%20admin/bloc/cubit/staff_attendance_cubit.dart';
 import 'package:staff_attendance/feature/auth/cubit/auth_cubit.dart';
 import 'package:staff_attendance/feature/auth/presentation/screens/login_screen.dart';
 import 'package:staff_attendance/feature/auth/presentation/screens/signup.dart';
@@ -42,6 +43,10 @@ class AppRouter {
         return PageTransition(
           child: MultiBlocProvider(
             providers: [
+              BlocProvider(
+                create: (context) =>
+                    StaffAttendanceCubit( getIt.get()),
+              ),
               BlocProvider(
                 create: (context) => CheckInCubit(checkInRepo: getIt.get()),
               ),
