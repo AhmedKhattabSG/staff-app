@@ -74,8 +74,9 @@ class HomeScreen extends StatelessWidget {
                   CacheHelper.getData(key: CacheKeys.isAdmin) == true
                       ? ShowPdf()
                       : Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [CheckOutButton(), AttendanceButton()]),
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [AttendanceButton(),CheckOutButton()],
+                        ),
                   Spacer(),
                   SmartGateLogo(),
                   Text("version:1.0.2"),
@@ -125,7 +126,8 @@ class _CheckOutButtonState extends State<CheckOutButton> {
             width: 120,
             height: 100,
             decoration: BoxDecoration(
-              color: isRegistered ? Colors.green : AppColors.blue,
+              color: isRegistered ? Colors.red
+               : AppColors.blue,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -140,7 +142,7 @@ class _CheckOutButtonState extends State<CheckOutButton> {
                 duration: const Duration(milliseconds: 600),
                 child: Text16(
                   alignment: TextAlign.center,
-                  text: isRegistered ?   "تم تسجيل الانصراف":"انصراف",
+                  text: isRegistered ? "تم تسجيل الانصراف" : "انصراف",
                   key: ValueKey(isRegistered),
                   textColor: AppColors.scaffoldBackground,
                 ),

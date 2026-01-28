@@ -44,7 +44,7 @@ class CheckInCubit extends Cubit<CheckInState> {
         return;
       }
 
-      // 📍 2️⃣ فحص النطاق
+      // 📍  فحص النطاق
       // final isInsideCollege = await checkAttendance(
       //   schoolLat: 30.054020,
       //   schoolLng: 31.323305,
@@ -72,7 +72,7 @@ class CheckInCubit extends Cubit<CheckInState> {
         position.latitude,
         position.longitude,
       );
-      // 🌐 4️⃣ API
+
       final result = await checkInRepo.checkIn(
         latitude: position.latitude,
         longtude: position.longitude,
@@ -87,7 +87,6 @@ class CheckInCubit extends Cubit<CheckInState> {
         return;
       }
 
-      // ✅ نجاح
       if (result.statusCode == 200) {
         emit(CheckInSuccess());
         ToastManager.showSuccessToast("نجح", context, "تم تسجيل الحضور بنجاح");
@@ -114,7 +113,6 @@ class CheckInCubit extends Cubit<CheckInState> {
         return;
       }
 
-      // ❌ أي كود تاني
       emit(CheckInError());
       ToastManager.showErrorToast("خطأ", context, "حدث خطأ، حاول مرة أخرى");
       hideLoading();
@@ -128,40 +126,50 @@ class CheckInCubit extends Cubit<CheckInState> {
 
   Future<void> checkOut({required BuildContext context}) async {
     emit(CheckOutLoading());
-    final position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
-
-    String placeName = await getPlaceName(
-      position.latitude,
-      position.longitude,
-    );
-    final result = await checkInRepo.checkOut(
-      latitude: position.latitude,
-      longtude: position.longitude,
-      placeName: placeName,
-    );
-
-    if (result == null) {
-      ToastManager.showErrorToast("فشل", context, "حدث خطأ غير متوقع");
-      emit(CheckOutFinished());
-      return;
-    }
-
-    /// ✅ SUCCESS
-    if (result.statusCode == 200) {
-      ToastManager.showSuccessToast(
-        "تم بنجاح",
-        context,
-        result.message ?? "تم تسجيل الانصراف",
+    showLoading();
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
       );
-    } else {
-      final message = result.message ?? "";
 
-      ToastManager.showErrorToast("فشل", context, message);
+      String placeName = await getPlaceName(
+        position.latitude,
+        position.longitude,
+      );
+      final result = await checkInRepo.checkOut(
+        latitude: position.latitude,
+        longtude: position.longitude,
+        placeName: placeName,
+      );
+
+      if (result == null) {
+        ToastManager.showErrorToast("فشل", context, "حدث خطأ غير متوقع");
+        emit(CheckOutFinished());
+        hideLoading();
+        return;
+      }
+
+      ///  SUCCESS
+      if (result.statusCode == 200) {
+        ToastManager.showSuccessToast(
+          "تم بنجاح",
+          context,
+          result.message ?? "تم تسجيل الانصراف",
+        );
+        hideLoading();
+      } else {
+        final message = result.message ?? "";
+
+        ToastManager.showErrorToast("فشل", context, message);
+        hideLoading();
+      }
+
+      emit(CheckOutFinished());
+      hideLoading();
+    } catch (e) {
+      emit(CheckOutFinished());
+      hideLoading();
     }
-
-    emit(CheckOutFinished());
   }
 
   Future<bool> checkAttendance({
@@ -221,13 +229,12 @@ class CheckInCubit extends Cubit<CheckInState> {
         return placeName;
       }
 
-      print("⚠️ No placemarks found");
+      print(" No placemarks found");
       return "موقع غير معروف";
     } catch (e) {
-      // ❌ طباعة الخطأ لو حصل فشل
-      print("❌ Geocoding Error: $e");
+      //  طباعة الخطأ لو حصل فشل
+      print(" Geocoding Error: $e");
       return "فشل تحديد الموقع";
     }
   }
 }
-
