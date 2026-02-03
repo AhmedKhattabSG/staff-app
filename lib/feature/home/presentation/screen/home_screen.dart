@@ -10,14 +10,17 @@ import 'package:staff_attendance/core/routing/routes.dart';
 import 'package:staff_attendance/core/text/app_text.dart';
 import 'package:staff_attendance/core/theming/colors.dart';
 import 'package:staff_attendance/core/widgets/company_logo.dart';
+import 'package:staff_attendance/feature/attendance%20for%20admin/bloc/cubit/staff_attendance_cubit.dart';
 import 'package:staff_attendance/feature/home/bloc/cubit/check_in_cubit.dart';
-import 'package:staff_attendance/feature/home/widgets/show_pdf.dart';
+import 'package:staff_attendance/feature/home/widgets/date_range_picker.dart';
+import 'package:staff_attendance/feature/home/widgets/staff_table.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    var cubit = context.read<StaffAttendanceCubit>();
     return WillPopScope(
       onWillPop: () async {
         // 🔹 هنا بنخرج من التطبيق نهائيًا
@@ -69,13 +72,52 @@ class HomeScreen extends StatelessWidget {
                       const Spacer(),
                     ],
                   ),
-                  Spacer(),
-
-                  CacheHelper.getData(key: CacheKeys.isAdmin) == true
-                      ? ShowPdf()
+                  SizedBox(height: 20),
+                  // Spacer(),
+                  SimpleDateRange(),
+                  SizedBox(height: 20),
+                  CacheHelper.getData(key: CacheKeys.isAdmin) != true
+                      ? BlocBuilder<StaffAttendanceCubit, StaffAttendanceState>(
+                          builder: (context, state) {
+                            if (state is StaffAttendanceLoading) {
+                              return Center(child: CircularProgressIndicator());
+                            }
+                            if (state is StaffAttendanceError) {
+                              return Center(
+                                child: Text16(
+                                  text: "حدث خطأ",
+                                  textColor: AppColors.black,
+                                ),
+                              );
+                            }
+                            if (state is StaffAttendanceEmpty) {
+                              return Center(
+                                child: Text16(
+                                  text: "لا يوجد  بيانات لعرضها",
+                                  textColor: AppColors.black,
+                                ),
+                              );
+                            }
+                            if (state is StaffAttendanceSuccess) {
+                              return EmployeesTable(
+                                employees: context
+                                    .read<StaffAttendanceCubit>()
+                                    .staffReport!
+                                    .data!,
+                                fromDate: cubit.selectedDateFrom!,
+                                toDate: cubit.selectedDateTo!,
+                              );
+                            } else {
+                              return Text16(
+                                text: "حدد الفترة",
+                                textColor: AppColors.black,
+                              );
+                            }
+                          },
+                        )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [AttendanceButton(),CheckOutButton()],
+                          children: [AttendanceButton(), CheckOutButton()],
                         ),
                   Spacer(),
                   SmartGateLogo(),
@@ -126,8 +168,7 @@ class _CheckOutButtonState extends State<CheckOutButton> {
             width: 120,
             height: 100,
             decoration: BoxDecoration(
-              color: isRegistered ? Colors.red
-               : AppColors.blue,
+              color: isRegistered ? Colors.red : AppColors.blue,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
