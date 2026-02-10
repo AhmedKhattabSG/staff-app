@@ -58,6 +58,7 @@ class HomeScreen extends StatelessWidget {
                 vertical: 10,
               ),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
                     children: [
@@ -72,11 +73,13 @@ class HomeScreen extends StatelessWidget {
                       const Spacer(),
                     ],
                   ),
-                  SizedBox(height: 20),
+                  SizedBox(height: 60),
                   // Spacer(),
-                  SimpleDateRange(),
+                  CacheHelper.getData(key: CacheKeys.isAdmin) == true
+                      ? SimpleDateRange()
+                      : SizedBox(),
                   SizedBox(height: 20),
-                  CacheHelper.getData(key: CacheKeys.isAdmin) != true
+                  CacheHelper.getData(key: CacheKeys.isAdmin) == true
                       ? BlocBuilder<StaffAttendanceCubit, StaffAttendanceState>(
                           builder: (context, state) {
                             if (state is StaffAttendanceLoading) {
@@ -121,7 +124,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                   Spacer(),
                   SmartGateLogo(),
-                  Text("version:1.0.2"),
+                  Text("version:1.0.3"),
                 ],
               ),
             ),

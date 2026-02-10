@@ -15,6 +15,7 @@ class _SimpleDateRangeState extends State<SimpleDateRange> {
   static DateTime? toDate;
 
   Future<void> pickFromDate() async {
+     setState(() => toDate =null);
     final date = await showDatePicker(
       context: context,
       initialDate: fromDate ?? DateTime.now(),
